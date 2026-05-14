@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: brandcore-agent
+    runtime: node
+    plan: free
+    buildCommand: echo "No build step needed"
+    startCommand: node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: 18

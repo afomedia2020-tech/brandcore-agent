@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BrandCore Agent — Your AI Creative Director</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0A1036;--royal:#0052FF;--electric:#1E78FF;--sky:#6B83FF;
+  --white:#FFFFFF;--slate:#1F2937;--cgray:#6B7280;--lgray:#E5E7EB;
+  --violet:#7C5CFF;--teal:#00D4C8;--mint:#5EEADA;--coral:#FF6B6B;--amber:#FFC857;
+  --gp:linear-gradient(135deg,#0052FF 0%,#1E78FF 100%);
+  --gn:linear-gradient(135deg,#0A1036 0%,#0052FF 100%);
+  --sw:320px;
+}
+html,body{height:100%;background:var(--navy);color:var(--white);font-family:'Inter',sans-serif;font-weight:400;overflow:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");pointer-events:none;z-index:9999}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+.o1{width:520px;height:520px;background:radial-gradient(circle,rgba(0,82,255,.16) 0%,transparent 70%);top:-120px;left:-120px}
+.o2{width:380px;height:380px;background:radial-gradient(circle,rgba(124,92,255,.1) 0%,transparent 70%);bottom:-60px;right:160px}
+.app{display:grid;grid-template-columns:var(--sw) 1fr;height:100vh;position:relative;z-index:1}
+
+/* SIDEBAR */
+.sidebar{border-right:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;background:rgba(10,16,54,.88);backdrop-filter:blur(24px)}
+.sb-head{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.07);background:linear-gradient(180deg,rgba(0,82,255,.1) 0%,transparent 100%)}
+.logo-row{display:flex;align-items:center;gap:10px;margin-bottom:3px}
+.logo-icon{width:32px;height:32px;border-radius:8px;background:var(--gp);display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:800;font-size:.95rem;box-shadow:0 4px 14px rgba(0,82,255,.4);flex-shrink:0}
+.logo-text{font-family:'Sora',sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:-.01em}
+.logo-text b{color:var(--royal)}
+.logo-sub{font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;color:var(--sky);font-family:'Sora',sans-serif}
+.sb-tagline{font-size:.66rem;color:rgba(255,255,255,.38);margin-top:5px}
+.sb-body{flex:1;overflow-y:auto;padding:18px 18px;display:flex;flex-direction:column;gap:18px}
+.sb-body::-webkit-scrollbar{width:3px}
+.sb-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:2px}
+.lbl{display:block;font-size:.59rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:rgba(255,255,255,.35);margin-bottom:7px;font-family:'Sora',sans-serif}
+
+/* Provider tabs */
+.ptabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:rgba(255,255,255,.04);border-radius:8px;padding:3px;border:1px solid rgba(255,255,255,.06)}
+.ptab{padding:8px 4px;border:none;background:transparent;border-radius:6px;font-family:'Sora',sans-serif;font-size:.69rem;font-weight:600;cursor:pointer;color:rgba(255,255,255,.35);transition:all .2s;letter-spacing:.02em}
+.ptab.on{background:var(--gp);color:var(--white);box-shadow:0 2px 12px rgba(0,82,255,.4)}
+.ptab:hover:not(.on){color:rgba(255,255,255,.7);background:rgba(255,255,255,.05)}
+.ppanel{display:none;flex-direction:column;gap:13px}
+.ppanel.on{display:flex}
+.pbadge{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:7px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03)}
+.pdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.pname{font-size:.76rem;font-weight:600;font-family:'Sora',sans-serif}
+.plink{font-size:.6rem;color:var(--sky);margin-left:auto;text-decoration:none;opacity:.75}
+.plink:hover{opacity:1}
+select{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:7px;padding:8px 30px 8px 11px;font-family:'Inter',sans-serif;font-size:.77rem;color:var(--white);outline:none;cursor:pointer;transition:border-color .2s;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='rgba(255,255,255,0.35)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+select option{background:#0A1036}
+select:focus{border-color:var(--royal)}
+.kwrap{position:relative}
+input[type=password],input[type=text]{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:7px;padding:8px 34px 8px 11px;font-family:'Inter',monospace;font-size:.73rem;color:var(--white);outline:none;transition:border-color .2s}
+input::placeholder{color:rgba(255,255,255,.22)}
+input:focus{border-color:var(--royal);background:rgba(0,82,255,.07)}
+.eyebtn{position:absolute;right:9px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:rgba(255,255,255,.28);font-size:.78rem;padding:3px;transition:color .2s}
+.eyebtn:hover{color:rgba(255,255,255,.65)}
+.srow{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:.64rem;color:rgba(255,255,255,.3)}
+.sdot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.12);transition:background .3s;flex-shrink:0}
+.sdot.on{background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,.5)}
+.applybtn{width:100%;padding:10px;background:var(--gp);color:var(--white);border:none;border-radius:7px;font-family:'Sora',sans-serif;font-size:.73rem;letter-spacing:.07em;text-transform:uppercase;font-weight:700;cursor:pointer;transition:opacity .2s,transform .1s;box-shadow:0 4px 14px rgba(0,82,255,.35)}
+.applybtn:hover{opacity:.88;transform:translateY(-1px)}
+.applybtn:active{transform:translateY(0)}
+.newbtn{margin:0 18px 18px;padding:9px;background:transparent;border:1px solid rgba(255,255,255,.09);border-radius:7px;font-family:'Sora',sans-serif;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;font-weight:600;cursor:pointer;color:rgba(255,255,255,.3);transition:all .2s}
+.newbtn:hover{border-color:var(--royal);color:var(--white);background:rgba(0,82,255,.1)}
+
+/* MAIN */
+.main{display:flex;flex-direction:column;height:100vh}
+.chat-head{padding:15px 26px;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:rgba(10,16,54,.55);backdrop-filter:blur(20px)}
+.chat-title{font-family:'Sora',sans-serif;font-weight:700;font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.35)}
+.mpill{display:flex;align-items:center;gap:6px;padding:4px 11px;border-radius:20px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);font-family:'Sora',sans-serif;font-size:.6rem;font-weight:600;color:rgba(255,255,255,.4);letter-spacing:.04em}
+.mpdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* Messages */
+.messages{flex:1;overflow-y:auto;padding:26px 26px;display:flex;flex-direction:column;gap:22px;scroll-behavior:smooth}
+.messages::-webkit-scrollbar{width:4px}
+.messages::-webkit-scrollbar-thumb{background:rgba(255,255,255,.07);border-radius:2px}
+.msg{display:flex;flex-direction:column;gap:5px;animation:min .3s ease both}
+@keyframes min{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{align-items:flex-end}
+.msg.assistant{align-items:flex-start}
+.mrole{font-size:.57rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;font-family:'Sora',sans-serif}
+.msg.user .mrole{color:var(--sky)}
+.msg.assistant .mrole{color:var(--teal)}
+.bubble{max-width:76%;padding:13px 17px;border-radius:13px;font-size:.85rem;line-height:1.75;word-wrap:break-word}
+.msg.user .bubble{background:var(--gp);color:var(--white);border-bottom-right-radius:3px;box-shadow:0 4px 18px rgba(0,82,255,.28)}
+.msg.assistant .bubble{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:rgba(255,255,255,.9);border-bottom-left-radius:3px;backdrop-filter:blur(10px)}
+.bubble p{margin-bottom:.5em}.bubble p:last-child{margin-bottom:0}
+.bubble strong{font-weight:600;color:var(--white)}
+.bubble em{font-style:italic;color:var(--sky)}
+.bubble ul,.bubble ol{padding-left:1.2em;margin:.35em 0}
+.bubble li{margin-bottom:.25em}
+.bubble code{font-family:'Inter',monospace;font-size:.78em;background:rgba(0,82,255,.18);padding:2px 5px;border-radius:3px;color:var(--sky)}
+.bubble pre{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.07);padding:11px 13px;border-radius:7px;overflow-x:auto;font-family:'Inter',monospace;font-size:.75rem;margin:.5em 0;color:var(--mint)}
+.bubble pre code{background:none;padding:0;color:inherit}
+.bubble hr{border:none;border-top:1px solid rgba(255,255,255,.08);margin:.7em 0}
+
+/* image preview in bubble */
+.img-preview{max-width:100%;max-height:200px;border-radius:8px;margin-bottom:8px;display:block;border:1px solid rgba(255,255,255,.1)}
+
+/* typing */
+.twrap{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.trole{font-size:.57rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;font-family:'Sora',sans-serif;color:var(--teal)}
+.tbubble{display:flex;gap:5px;align-items:center;padding:13px 17px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:13px;border-bottom-left-radius:3px}
+.tbubble span{width:6px;height:6px;background:var(--royal);border-radius:50%;animation:tb 1.2s infinite}
+.tbubble span:nth-child(2){animation-delay:.2s}
+.tbubble span:nth-child(3){animation-delay:.4s}
+@keyframes tb{0%,80%,100%{transform:translateY(0);opacity:.3}40%{transform:translateY(-5px);opacity:1}}
+
+/* empty */
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:40px}
+.elogo{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+.eicon{width:50px;height:50px;border-radius:13px;background:var(--gp);display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:800;font-size:1.4rem;box-shadow:0 8px 28px rgba(0,82,255,.4)}
+.ename{font-family:'Sora',sans-serif;font-weight:800;font-size:1.3rem;letter-spacing:-.01em}
+.ename b{color:var(--royal)}
+.etag{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sky);margin-top:2px;font-family:'Sora',sans-serif}
+.empty h2{font-family:'Sora',sans-serif;font-weight:800;font-size:1.5rem;letter-spacing:-.02em;background:var(--gp);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.empty p{font-size:.8rem;max-width:360px;line-height:1.7;color:rgba(255,255,255,.4)}
+.esteps{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+.estep{padding:9px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);font-size:.72rem;color:rgba(255,255,255,.45);display:flex;align-items:center;gap:7px;font-family:'Sora',sans-serif;font-weight:500}
+.enum{width:18px;height:18px;border-radius:5px;background:var(--gp);display:flex;align-items:center;justify-content:center;font-size:.58rem;font-weight:700;color:white;flex-shrink:0;font-family:'Sora',sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:2px}
+.chip{padding:6px 13px;border-radius:20px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);font-size:.7rem;cursor:pointer;color:rgba(255,255,255,.5);font-family:'Sora',sans-serif;font-weight:500;transition:all .2s}
+.chip:hover{border-color:var(--royal);color:var(--white);background:rgba(0,82,255,.14)}
+
+/* INPUT AREA */
+.input-area{padding:14px 26px 18px;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0;background:rgba(10,16,54,.55);backdrop-filter:blur(20px)}
+
+/* file preview strip */
+.file-strip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.file-thumb{position:relative;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:rgba(0,82,255,.15);border:1px solid rgba(0,82,255,.3);border-radius:7px;font-size:.7rem;color:var(--sky);font-family:'Sora',sans-serif;font-weight:500}
+.file-thumb img{width:28px;height:28px;object-fit:cover;border-radius:4px}
+.file-remove{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:var(--coral);border:none;cursor:pointer;color:white;font-size:.6rem;display:flex;align-items:center;justify-content:center;line-height:1;font-weight:700}
+
+.irow{display:flex;gap:9px;align-items:flex-end;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:9px 11px;transition:border-color .2s}
+.irow:focus-within{border-color:var(--royal);background:rgba(0,82,255,.05)}
+.minput{flex:1;border:none;background:transparent;padding:3px 0;font-family:'Inter',sans-serif;font-size:.85rem;color:var(--white);outline:none;resize:none;min-height:21px;max-height:120px;line-height:1.5;font-weight:400}
+.minput::placeholder{color:rgba(255,255,255,.22)}
+
+/* upload button */
+.upload-btn{width:32px;height:32px;border-radius:7px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;color:rgba(255,255,255,.45)}
+.upload-btn:hover{background:rgba(0,82,255,.2);border-color:var(--royal);color:var(--white)}
+.upload-btn svg{width:15px;height:15px}
+#fileInput{display:none}
+
+.sendbtn{width:34px;height:34px;border-radius:8px;background:var(--gp);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .2s,transform .1s;color:var(--white);box-shadow:0 3px 12px rgba(0,82,255,.4)}
+.sendbtn:hover:not(:disabled){opacity:.88;transform:scale(1.05)}
+.sendbtn:disabled{background:rgba(255,255,255,.07);box-shadow:none;cursor:not-allowed}
+.sendbtn svg{width:14px;height:14px}
+.ihint{font-size:.6rem;color:rgba(255,255,255,.18);margin-top:7px;text-align:right;letter-spacing:.04em;font-family:'Sora',sans-serif}
+.bfoot{text-align:center;margin-top:5px;font-size:.58rem;letter-spacing:.1em;color:rgba(255,255,255,.12);font-family:'Sora',sans-serif;text-transform:uppercase}
+.bfoot span{color:rgba(0,82,255,.5)}
+
+/* toast */
+.toast{position:fixed;bottom:20px;right:20px;padding:10px 16px;border-radius:9px;font-size:.76rem;max-width:300px;line-height:1.5;z-index:9997;animation:tin .25s ease;box-shadow:0 6px 24px rgba(0,0,0,.35);font-family:'Sora',sans-serif;font-weight:500;border:1px solid rgba(255,255,255,.08)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:680px){.app{grid-template-columns:1fr}.sidebar{display:none}}
+</style>
+</head>
+<body>
+<div class="orb o1"></div>
+<div class="orb o2"></div>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-head">
+    <div class="logo-row">
+      <div class="logo-icon">B</div>
+      <div>
+        <div class="logo-text">BRAND<b>CORE</b></div>
+        <div class="logo-sub">Agent</div>
+      </div>
+    </div>
+    <div class="sb-tagline">Intelligent Creativity. Limitless Possibilities.</div>
+  </div>
+
+  <div class="sb-body">
+    <div>
+      <span class="lbl">LLM Provider</span>
+      <div class="ptabs">
+        <button class="ptab on" onclick="switchP('claude',this)">Claude</button>
+        <button class="ptab" onclick="switchP('openai',this)">ChatGPT</button>
+        <button class="ptab" onclick="switchP('gemini',this)">Gemini</button>
+      </div>
+    </div>
+
+    <!-- CLAUDE -->
+    <div class="ppanel on" id="pp-claude">
+      <div class="pbadge">
+        <div class="pdot" style="background:#d97706"></div>
+        <span class="pname">Anthropic Claude</span>
+        <a class="plink" href="https://console.anthropic.com/keys" target="_blank">Get key →</a>
+      </div>
+      <div>
+        <span class="lbl">Model</span>
+        <select id="m-claude" onchange="updatePill()">
+          <option value="claude-sonnet-4-20250514">Claude Sonnet 4 (recommended)</option>
+          <option value="claude-opus-4-5">Claude Opus 4.5</option>
+          <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5 (fast)</option>
+        </select>
+      </div>
+      <div>
+        <span class="lbl">API Key</span>
+        <div class="kwrap">
+          <input type="password" id="k-claude" placeholder="sk-ant-api03-…" autocomplete="off"/>
+          <button class="eyebtn" onclick="toggleEye('k-claude')">👁</button>
+        </div>
+        <div class="srow"><div class="sdot" id="sd-claude"></div><span id="st-claude">No key set</span></div>
+      </div>
+    </div>
+
+    <!-- OPENAI -->
+    <div class="ppanel" id="pp-openai">
+      <div class="pbadge">
+        <div class="pdot" style="background:#10a37f"></div>
+        <span class="pname">OpenAI ChatGPT</span>
+        <a class="plink" href="https://platform.openai.com/api-keys" target="_blank">Get key →</a>
+      </div>
+
+      <div>
+        <span class="lbl">Model</span>
+        <select id="m-openai" onchange="updatePill()">
+          <option value="gpt-4o">GPT-4o (recommended)</option>
+          <option value="gpt-4o-mini">GPT-4o mini (fast)</option>
+          <option value="gpt-4-turbo">GPT-4 Turbo</option>
+        </select>
+      </div>
+      <div>
+        <span class="lbl">API Key</span>
+        <div class="kwrap">
+          <input type="password" id="k-openai" placeholder="sk-proj-…" autocomplete="off"/>
+          <button class="eyebtn" onclick="toggleEye('k-openai')">👁</button>
+        </div>
+        <div class="srow"><div class="sdot" id="sd-openai"></div><span id="st-openai">No key set</span></div>
+      </div>
+    </div>
+
+    <!-- GEMINI -->
+    <div class="ppanel" id="pp-gemini">
+      <div class="pbadge">
+        <div class="pdot" style="background:#4285f4"></div>
+        <span class="pname">Google Gemini</span>
+        <a class="plink" href="https://aistudio.google.com/app/apikey" target="_blank">Get key →</a>
+      </div>
+      <div>
+        <span class="lbl">Model</span>
+        <select id="m-gemini" onchange="updatePill()">
+          <option value="gemini-2.0-flash">Gemini 2.0 Flash (recommended)</option>
+          <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+          <option value="gemini-1.5-flash">Gemini 1.5 Flash (fast)</option>
+        </select>
+      </div>
+      <div>
+        <span class="lbl">API Key</span>
+        <div class="kwrap">
+          <input type="password" id="k-gemini" placeholder="AIzaSy…" autocomplete="off"/>
+          <button class="eyebtn" onclick="toggleEye('k-gemini')">👁</button>
+        </div>
+        <div class="srow"><div class="sdot" id="sd-gemini"></div><span id="st-gemini">No key set</span></div>
+      </div>
+    </div>
+
+    <button class="applybtn" onclick="applySettings()">Apply Settings</button>
+  </div>
+  <button class="newbtn" onclick="newChat()">＋ New Session</button>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="chat-head">
+    <span class="chat-title">Creative Director Session</span>
+    <div class="mpill">
+      <div class="mpdot" id="pdot" style="background:#d97706"></div>
+      <span id="plabel">Claude · Sonnet 4</span>
+    </div>
+  </div>
+
+  <div class="messages" id="messages">
+    <div class="empty" id="emptyState">
+      <div class="elogo">
+        <div class="eicon">B</div>
+        <div>
+          <div class="ename">BRAND<b>CORE</b></div>
+          <div class="etag">Your AI Creative Director</div>
+        </div>
+      </div>
+      <h2>Create. Direct. Elevate.</h2>
+      <p>Turn your Brand DNA into flawless content — captions, CTAs, hashtags, and AI image prompts. All perfectly on-brand.</p>
+      <div class="esteps">
+        <div class="estep"><div class="enum">1</div>Choose LLM & add key</div>
+        <div class="estep"><div class="enum">2</div>Upload your Brand DNA</div>
+        <div class="estep"><div class="enum">3</div>Get your content package</div>
+      </div>
+      <div class="chips">
+        <button class="chip" onclick="useChip(this)">Upload my Brand DNA to start</button>
+        <button class="chip" onclick="useChip(this)">Create an Instagram post</button>
+        <button class="chip" onclick="useChip(this)">Generate an AI image prompt</button>
+        <button class="chip" onclick="useChip(this)">Write ad copy for my brand</button>
+        <button class="chip" onclick="useChip(this)">Plan a product launch campaign</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="file-strip" id="fileStrip"></div>
+    <div class="irow">
+      <!-- Hidden file input -->
+      <input type="file" id="fileInput" accept="image/*,.pdf" multiple onchange="handleFiles(this.files)"/>
+      <!-- Upload button -->
+      <button class="upload-btn" onclick="document.getElementById('fileInput').click()" title="Attach image or PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+      </button>
+      <textarea class="minput" id="msgInput"
+        placeholder="Describe your brand, upload your Brand DNA, or give a content brief…"
+        rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="sendbtn" id="sendBtn" onclick="sendMessage()" title="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+    <div class="ihint">Enter to send · Shift+Enter for new line · 📎 attach Brand DNA images</div>
+    <div class="bfoot">brandcore<span>.agent</span> · Consistency. Speed. Brand-perfect content. Every time.</div>
+  </div>
+</main>
+</div>
+
+<script>
+// ── DECRYPT SYSTEM PROMPT (XOR + base64) ──
+(function(){
+  const enc = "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";
+  const k = "BrandCoreAgent2025";
+  const kb = k.split('').map(c=>c.charCodeAt(0));
+  const raw = atob(enc);
+  let out = '';
+  for(let i=0;i<raw.length;i++) out += String.fromCharCode(raw.charCodeAt(i) ^ kb[i % kb.length]);
+  window._sp = out;
+})();
+
+// ── STATE ──
+const PROV = {
+  claude:{name:'Claude',color:'#d97706'},
+  openai:{name:'ChatGPT',color:'#10a37f'},
+  gemini:{name:'Gemini',color:'#4285f4'}
+};
+let ap = 'claude', history = [], isLoading = false;
+const cfg = {
+  claude:{key:'',model:'claude-sonnet-4-20250514'},
+  openai:{key:'',model:'gpt-4o'},
+  gemini:{key:'',model:'gemini-2.0-flash'}
+};
+
+// Attached files: [{name, mimeType, b64, dataUrl}]
+let attachedFiles = [];
+
+// ── PROVIDER ──
+function switchP(p, btn) {
+  ap = p;
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.ppanel').forEach(el=>el.classList.remove('on'));
+  document.getElementById('pp-'+p).classList.add('on');
+  updatePill();
+}
+function updatePill() {
+  const p = PROV[ap];
+  const sel = document.getElementById('m-'+ap);
+  const label = sel.options[sel.selectedIndex].text.split('(')[0].trim();
+  document.getElementById('pdot').style.background = p.color;
+  document.getElementById('plabel').textContent = p.name+' · '+label;
+}
+function toggleEye(id) {
+  const el = document.getElementById(id);
+  el.type = el.type==='password'?'text':'password';
+}
+function applySettings() {
+  ['claude','openai','gemini'].forEach(p=>{
+    const k = document.getElementById('k-'+p).value.trim();
+    const m = document.getElementById('m-'+p).value;
+    cfg[p].key=k; cfg[p].model=m;
+    sessionStorage.setItem('bc_k_'+p,k);
+    const dot=document.getElementById('sd-'+p), txt=document.getElementById('st-'+p);
+    if(k){dot.classList.add('on');txt.textContent='Key saved ✓';}
+    else{dot.classList.remove('on');txt.textContent='No key set';}
+  });
+  updatePill();
+  showToast('Settings applied ✓','linear-gradient(135deg,#0052FF,#1E78FF)');
+}
+
+// ── FILE HANDLING ──
+function handleFiles(files) {
+  Array.from(files).forEach(file => {
+    if(!file.type.startsWith('image/') && file.type !== 'application/pdf') return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const dataUrl = e.target.result;
+      const b64 = dataUrl.split(',')[1];
+      attachedFiles.push({name: file.name, mimeType: file.type, b64, dataUrl});
+      renderFileStrip();
+    };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('fileInput').value = '';
+}
+
+function renderFileStrip() {
+  const strip = document.getElementById('fileStrip');
+  strip.innerHTML = '';
+  attachedFiles.forEach((f, i) => {
+    const thumb = document.createElement('div');
+    thumb.className = 'file-thumb';
+    if(f.mimeType.startsWith('image/')) {
+      const img = document.createElement('img');
+      img.src = f.dataUrl;
+      thumb.appendChild(img);
+    } else {
+      thumb.textContent = '📄 ';
+    }
+    const name = document.createElement('span');
+    name.textContent = f.name.length > 18 ? f.name.slice(0,15)+'…' : f.name;
+    thumb.appendChild(name);
+    const rm = document.createElement('button');
+    rm.className = 'file-remove';
+    rm.textContent = '×';
+    rm.onclick = () => { attachedFiles.splice(i,1); renderFileStrip(); };
+    thumb.appendChild(rm);
+    strip.appendChild(thumb);
+  });
+}
+
+// ── DRAG & DROP on messages ──
+const msgArea = document.getElementById('messages');
+msgArea.addEventListener('dragover', e=>{ e.preventDefault(); e.dataTransfer.dropEffect='copy'; });
+msgArea.addEventListener('drop', e=>{ e.preventDefault(); handleFiles(e.dataTransfer.files); });
+
+// ── CHAT ──
+function newChat() {
+  history = []; attachedFiles = [];
+  renderFileStrip();
+  const msgs = document.getElementById('messages');
+  msgs.innerHTML = '';
+  const es = document.createElement('div');
+  es.className='empty'; es.id='emptyState';
+  es.innerHTML=`<div class="elogo"><div class="eicon">B</div><div><div class="ename">BRAND<b>CORE</b></div><div class="etag">Your AI Creative Director</div></div></div>
+    <h2>Create. Direct. Elevate.</h2>
+    <p>Turn your Brand DNA into flawless content — captions, CTAs, hashtags, and AI image prompts.</p>
+    <div class="esteps"><div class="estep"><div class="enum">1</div>Choose LLM &amp; add key</div><div class="estep"><div class="enum">2</div>Upload your Brand DNA</div><div class="estep"><div class="enum">3</div>Get your content package</div></div>
+    <div class="chips">
+      <button class="chip" onclick="useChip(this)">Upload my Brand DNA to start</button>
+      <button class="chip" onclick="useChip(this)">Create an Instagram post</button>
+      <button class="chip" onclick="useChip(this)">Generate an AI image prompt</button>
+      <button class="chip" onclick="useChip(this)">Write ad copy for my brand</button>
+    </div>`;
+  msgs.appendChild(es);
+}
+function useChip(btn){ document.getElementById('msgInput').value=btn.textContent; sendMessage(); }
+function handleKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();} }
+function autoResize(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,120)+'px'; }
+
+// ── SEND ──
+async function sendMessage() {
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if((!text && attachedFiles.length===0)||isLoading) return;
+  const p = ap;
+  const key = document.getElementById('k-'+p).value.trim()||cfg[p].key;
+  if(!key){ showToast('Add your '+PROV[p].name+' API key in the sidebar first.'); return; }
+  cfg[p].key=key;
+
+  document.getElementById('emptyState')?.remove();
+
+  // Snapshot files for this message
+  const files = [...attachedFiles];
+  attachedFiles = [];
+  renderFileStrip();
+
+  // Build content for history (text + images)
+  const userContent = buildUserContent(text, files);
+  history.push({role:'user', content: userContent});
+
+  appendMsg('user', text, files);
+  input.value=''; input.style.height='auto';
+
+  const typing = appendTyping();
+  isLoading=true; document.getElementById('sendBtn').disabled=true;
+
+  try {
+    let reply;
+    if(p==='claude')      reply = await callClaude(key);
+    else if(p==='openai') reply = await callOpenAI(key);
+    else                  reply = await callGemini(key);
+    typing.remove();
+    history.push({role:'assistant', content: reply});
+    appendMsg('assistant', reply, []);
+  } catch(err) {
+    typing.remove(); history.pop();
+    showToast('Error: '+err.message);
+  } finally {
+    isLoading=false; document.getElementById('sendBtn').disabled=false;
+  }
+}
+
+// Build user content array with text + image parts
+function buildUserContent(text, files) {
+  if(files.length===0) return text;
+  // For multi-modal: array of parts
+  const parts = [];
+  files.forEach(f => {
+    if(f.mimeType.startsWith('image/')) {
+      parts.push({type:'image', mimeType: f.mimeType, b64: f.b64});
+    }
+    // PDF: treat as text note for non-Claude (Claude supports docs natively)
+  });
+  if(text) parts.push({type:'text', text});
+  return parts;
+}
+
+// ── API CALLS — all routed through local proxy server ──
+// Server endpoints: /api/claude  /api/openai  /api/gemini
+// No CORS issues — all LLM calls happen server-side.
+
+async function callClaude(key) {
+  const msgs = history.map(m => {
+    if(typeof m.content === 'string') return {role:m.role, content:m.content};
+    const content = m.content.map(p => {
+      if(p.type==='image') return {type:'image', source:{type:'base64', media_type:p.mimeType, data:p.b64}};
+      return {type:'text', text:p.text||''};
+    });
+    return {role:m.role, content};
+  });
+  const res = await fetch('/api/claude', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      _apiKey: key,
+      model: cfg.claude.model,
+      max_tokens: 2048,
+      system: window._sp,
+      messages: msgs
+    })
+  });
+  const data = await res.json();
+  if(!res.ok) throw new Error(data?.error?.message || 'Claude HTTP ' + res.status);
+  return data.content?.[0]?.text || '(empty)';
+}
+
+async function callOpenAI(key) {
+  const msgs = [{role:'system', content:window._sp}];
+  history.forEach(m => {
+    if(typeof m.content==='string') { msgs.push({role:m.role, content:m.content}); return; }
+    const parts = m.content.map(p => {
+      if(p.type==='image') return {type:'image_url', image_url:{url:`data:${p.mimeType};base64,${p.b64}`, detail:'high'}};
+      return {type:'text', text:p.text||''};
+    }).filter(p => (p.type==='text' && p.text) || p.type==='image_url');
+    if(parts.length) msgs.push({role:m.role, content:parts});
+  });
+  const res = await fetch('/api/openai', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      _apiKey: key,
+      model: cfg.openai.model,
+      max_tokens: 2048,
+      messages: msgs
+    })
+  });
+  const data = await res.json();
+  if(!res.ok) throw new Error(data?.error?.message || 'OpenAI HTTP ' + res.status);
+  return data.choices?.[0]?.message?.content || '(empty)';
+}
+
+async function callGemini(key) {
+  const rawContents = history.map(m => {
+    const role = m.role==='assistant'?'model':'user';
+    if(typeof m.content==='string') return {role, parts:[{text:m.content}]};
+    const parts = [];
+    m.content.forEach(p => {
+      if(p.type==='image') parts.push({inline_data:{mime_type:p.mimeType, data:p.b64}});
+      else if(p.text) parts.push({text:p.text});
+    });
+    return {role, parts:parts.length?parts:[{text:'...'}]};
+  });
+  const contents = rawContents.length && rawContents[0].role==='model'
+    ? [{role:'user', parts:[{text:'Hello'}]}, ...rawContents]
+    : rawContents;
+  const res = await fetch('/api/gemini', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      _apiKey: key,
+      _model: cfg.gemini.model,
+      systemInstruction: {parts:[{text:window._sp}]},
+      contents,
+      generationConfig: {maxOutputTokens:2048, temperature:0.9}
+    })
+  });
+  const data = await res.json();
+  if(!res.ok) throw new Error(data?.error?.message || 'Gemini HTTP ' + res.status);
+  return data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('') || '(empty)';
+}
+
+// ── DOM ──
+function appendMsg(role, text, files) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className='msg '+role;
+  let filesHtml = '';
+  if(files && files.length) {
+    filesHtml = files.filter(f=>f.mimeType.startsWith('image/')).map(f=>`<img class="img-preview" src="${f.dataUrl}" alt="${f.name}"/>`).join('');
+    const pdfs = files.filter(f=>f.mimeType==='application/pdf');
+    if(pdfs.length) filesHtml += pdfs.map(f=>`<div style="font-size:.75rem;color:var(--sky);margin-bottom:6px">📄 ${f.name}</div>`).join('');
+  }
+  div.innerHTML=`<div class="mrole">${role==='user'?'You':'BrandCore Agent'}</div>
+    <div class="bubble">${filesHtml}${text?fmt(text):''}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+function appendTyping() {
+  const msgs=document.getElementById('messages');
+  const div=document.createElement('div');
+  div.className='twrap';
+  div.innerHTML='<div class="trole">BrandCore Agent</div><div class="tbubble"><span></span><span></span><span></span></div>';
+  msgs.appendChild(div); msgs.scrollTop=msgs.scrollHeight; return div;
+}
+
+// ── MARKDOWN FORMATTER ──
+function fmt(t) {
+  t=t.replace(/```[\w]*\n?([\s\S]*?)```/g,(_,c)=>`<pre><code>${esc(c.trim())}</code></pre>`);
+  t=t.replace(/`([^`]+)`/g,(_,c)=>`<code>${esc(c)}</code>`);
+  t=t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  t=t.replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g,'<em>$1</em>');
+  t=t.replace(/^-{3,}$/gm,'<hr>');
+  t=t.replace(/^[\u2022\-\*] (.+)$/gm,'<li>$1</li>');
+  t=t.replace(/(<li>[\s\S]*?<\/li>\n?)+/g,s=>`<ul>${s}</ul>`);
+  return t.split(/\n{2,}/).map(p=>{
+    p=p.trim(); if(!p)return'';
+    if(/^<(ul|ol|pre|hr)/.test(p))return p;
+    return`<p>${p.replace(/\n/g,'<br>')}</p>`;
+  }).join('');
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ── TOAST ──
+function showToast(msg,bg='#b91c1c'){
+  document.querySelector('.toast')?.remove();
+  const t=document.createElement('div');
+  t.className='toast'; t.style.background=bg; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),4000);
+}
+
+// ── INIT ──
+;(function(){
+  ['claude','openai','gemini'].forEach(p=>{
+    const k=sessionStorage.getItem('bc_k_'+p);
+    if(k){
+      document.getElementById('k-'+p).value=k; cfg[p].key=k;
+      document.getElementById('sd-'+p).classList.add('on');
+      document.getElementById('st-'+p).textContent='Key restored ✓';
+    }
+    document.getElementById('k-'+p).addEventListener('input',function(){sessionStorage.setItem('bc_k_'+p,this.value);});
+  });
+  updatePill();
+})();
+</script>
+</body>
+</html>
